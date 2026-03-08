@@ -43,7 +43,7 @@ npm install
 
 ## Quick Start
 
-1. Create or edit [architecture.acl](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/architecture.acl).
+1. Create or edit [architecture.acl](/Constraint-Driven Software Deveopment/architecture.acl).
 2. Run the full loop:
 
 ```bash
@@ -162,7 +162,7 @@ export async function checkout(orderId: string) {
 }
 ```
 
-See [examples/demo-app/order.ts](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/examples/demo-app/order.ts), [examples/demo-app/checkout-buggy.ts](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/examples/demo-app/checkout-buggy.ts), [examples/demo-app/checkout-fixed.ts](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/examples/demo-app/checkout-fixed.ts), and [examples/demo-app/architecture.acl](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/examples/demo-app/architecture.acl).
+See [examples/demo-app/order.ts](/Constraint-Driven Software Deveopment/examples/demo-app/order.ts), [examples/demo-app/checkout-buggy.ts](/Constraint-Driven Software Deveopment/examples/demo-app/checkout-buggy.ts), [examples/demo-app/checkout-fixed.ts](/Constraint-Driven Software Deveopment/examples/demo-app/checkout-fixed.ts), and [examples/demo-app/architecture.acl](/Constraint-Driven Software Deveopment/examples/demo-app/architecture.acl).
 
 ## Runtime Metrics
 
@@ -183,10 +183,10 @@ Example:
 
 Running `autopilot run` generates:
 
-- [generated/architecture.tests.ts](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/generated/architecture.tests.ts)
-- [reports/violations.json](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/reports/violations.json)
-- [reports/radar.json](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/reports/radar.json)
-- [reports/tasks.json](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/reports/tasks.json)
+- [generated/architecture.tests.ts](/Constraint-Driven Software Deveopment/generated/architecture.tests.ts)
+- [reports/violations.json](/Constraint-Driven Software Deveopment/reports/violations.json)
+- [reports/radar.json](/Constraint-Driven Software Deveopment/reports/radar.json)
+- [reports/tasks.json](/Constraint-Driven Software Deveopment/reports/tasks.json)
 - `reports/task-*.prompt.md`
 
 ## Testing
@@ -199,7 +199,7 @@ Current suite covers parser, compiler/checker, radar engine, autopilot task gene
 
 ## CI
 
-GitHub Actions workflow is provided at [.github/workflows/ci.yml](/Users/alexbunardzic_1/Documents/Alex Bunardzic Brand/Constraint-Driven Software Deveopment/.github/workflows/ci.yml).
+GitHub Actions workflow is provided at [.github/workflows/ci.yml](/Constraint-Driven Software Deveopment/.github/workflows/ci.yml).
 
 It runs:
 
