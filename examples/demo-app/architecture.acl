@@ -1,0 +1,11 @@
+layer usecases
+layer domain
+layer infrastructure
+
+component *checkout-fixed* in usecases
+component *order* in domain
+component *events* in infrastructure
+
+all usecases must publish domain events
+events must be async
+domain cannot depend on infrastructure

@@ -1,0 +1,15 @@
+layer controllers
+layer usecases
+layer domain
+layer infrastructure
+
+controllers may depend on usecases
+usecases may depend on domain
+domain has no dependencies
+
+all usecases must publish domain events
+events must be async
+only usecases may mutate state
+controllers cannot mutate state
+max db_queries per request = 3
+max execution_time per usecase = 200ms

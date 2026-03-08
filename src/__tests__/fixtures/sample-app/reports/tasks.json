@@ -1,0 +1,38 @@
+[
+  {
+    "id": "task-3",
+    "task": "remove_forbidden_dependency",
+    "target": "usecases/create-order.usecase.ts",
+    "file": "usecases/create-order.usecase.ts",
+    "reason": "usecases/create-order.usecase.ts imports '..' which is not an allowed dependency",
+    "violatedRule": "usecases imports are restricted by ACL",
+    "riskImpact": 70,
+    "complexity": 2,
+    "centrality": 8,
+    "priority": 280
+  },
+  {
+    "id": "task-1",
+    "task": "remove_forbidden_dependency",
+    "target": "controllers/order.controller.ts",
+    "file": "controllers/order.controller.ts",
+    "reason": "controllers/order.controller.ts imports '..' which is not an allowed dependency",
+    "violatedRule": "controllers imports are restricted by ACL",
+    "riskImpact": 70,
+    "complexity": 2,
+    "centrality": 5,
+    "priority": 175
+  },
+  {
+    "id": "task-2",
+    "task": "remove_forbidden_dependency",
+    "target": "domain/order.entity.ts",
+    "file": "domain/order.entity.ts",
+    "reason": "domain/order.entity.ts has an import but layer 'domain' must have no dependencies",
+    "violatedRule": "domain has no dependencies",
+    "riskImpact": 70,
+    "complexity": 2,
+    "centrality": 5,
+    "priority": 175
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "scores": {
+    "dependencies": 60,
+    "communication": 20,
+    "state": 30,
+    "temporal": 0,
+    "resource": 0
+  },
+  "thresholds": {
+    "safeMax": 40,
+    "warningMax": 70
+  },
+  "statusByAxis": {
+    "dependencies": "warning",
+    "communication": "safe",
+    "state": "safe",
+    "temporal": "safe",
+    "resource": "safe"
+  },
+  "violations": [
+    {
+      "type": "dependency_violation",
+      "category": "dependencies",
+      "rule": "controllers imports are restricted by ACL",
+      "message": "controllers/order.controller.ts imports '..' which is not an allowed dependency",
+      "file": "controllers/order.controller.ts",
+      "component": "controllers/order.controller.ts",
+      "metadata": {
+        "from": "controllers",
+        "to": ".."
+      }
+    },
+    {
+      "type": "dependency_violation",
+      "category": "dependencies",
+      "rule": "domain has no dependencies",
+      "message": "domain/order.entity.ts has an import but layer 'domain' must have no dependencies",
+      "file": "domain/order.entity.ts",
+      "component": "domain/order.entity.ts"
+    },
+    {
+      "type": "dependency_violation",
+      "category": "dependencies",
+      "rule": "usecases imports are restricted by ACL",
+      "message": "usecases/create-order.usecase.ts imports '..' which is not an allowed dependency",
+      "file": "usecases/create-order.usecase.ts",
+      "component": "usecases/create-order.usecase.ts",
+      "metadata": {
+        "from": "usecases",
+        "to": ".."
+      }
+    },
+    {
+      "type": "missing_event",
+      "category": "communication",
+      "rule": "all usecases must publish domain events",
+      "message": "usecases/create-order.usecase.ts does not publish an event",
+      "file": "usecases/create-order.usecase.ts",
+      "component": "usecases/create-order.usecase.ts"
+    },
+    {
+      "type": "illegal_mutation",
+      "category": "state",
+      "rule": "only usecases may mutate state",
+      "message": "domain/order.entity.ts mutates state outside allowed layer 'usecases'",
+      "file": "domain/order.entity.ts",
+      "component": "domain/order.entity.ts"
+    }
+  ],
+  "generatedAt": "2026-03-08T18:13:58.472Z"
+}

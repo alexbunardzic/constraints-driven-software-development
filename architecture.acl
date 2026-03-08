@@ -1,0 +1,30 @@
+# Layers
+layer controllers
+layer usecases
+layer domain
+layer infrastructure
+
+# Component mapping
+component *.controller in controllers
+component *.usecase in usecases
+component *.entity in domain
+
+# Events
+event *.event
+
+# Dependency constraints
+controllers may depend on usecases
+usecases may depend on domain
+domain has no dependencies
+
+# Communication constraints
+all usecases must publish domain events
+events must be async
+
+# State constraints
+only usecases may mutate state
+controllers cannot mutate state
+
+# Operational constraints
+max db_queries per request = 3
+max execution_time per usecase = 200ms

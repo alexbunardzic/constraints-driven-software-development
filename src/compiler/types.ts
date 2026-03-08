@@ -1,0 +1,48 @@
+import type { AclStatement } from "../acl/types.js";
+
+export interface ComponentInfo {
+  id: string;
+  path: string;
+  layer: string;
+  imports: string[];
+  code: string;
+  publishesEvent: boolean;
+  asyncEventDispatch: boolean;
+  mutatesState: boolean;
+  hasBlockingOps: boolean;
+}
+
+export interface CodeModel {
+  components: ComponentInfo[];
+  layers: string[];
+}
+
+export type ViolationType =
+  | "dependency_violation"
+  | "missing_event"
+  | "event_mode_violation"
+  | "illegal_mutation"
+  | "resource_limit_exceeded"
+  | "time_limit_exceeded";
+
+export interface Violation {
+  type: ViolationType;
+  rule: string;
+  message: string;
+  file?: string;
+  component?: string;
+  category: "dependencies" | "communication" | "state" | "temporal" | "resource";
+  metadata?: Record<string, unknown>;
+}
+
+export interface CompileResult {
+  statements: AclStatement[];
+  violations: Violation[];
+  expandedChecks: string[];
+  generatedTestSource: string;
+}
+
+export interface RuntimeMetrics {
+  dbQueriesPerRequest?: number;
+  executionTimeByScope?: Record<string, number>;
+}

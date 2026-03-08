@@ -1,0 +1,22 @@
+{
+  "scores": {
+    "dependencies": 0,
+    "communication": 0,
+    "state": 0,
+    "temporal": 0,
+    "resource": 0
+  },
+  "thresholds": {
+    "safeMax": 40,
+    "warningMax": 70
+  },
+  "statusByAxis": {
+    "dependencies": "safe",
+    "communication": "safe",
+    "state": "safe",
+    "temporal": "safe",
+    "resource": "safe"
+  },
+  "violations": [],
+  "generatedAt": "2026-03-08T18:06:33.283Z"
+}
