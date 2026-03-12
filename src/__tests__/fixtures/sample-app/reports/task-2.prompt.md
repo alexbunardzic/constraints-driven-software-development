@@ -1,9 +1,9 @@
 Architecture constraint violated:
-domain has no dependencies
+adapter http.adapter.ts in adapters implements scheduling.port.ts
 Violation:
-domain/order.entity.ts has an import but layer 'domain' must have no dependencies
+adapters/http.adapter.ts does not implement port 'scheduling.port.ts' exports: schedule
 Task:
-Perform remove_forbidden_dependency on domain/order.entity.ts.
+Perform repair_architecture_violation on adapters/http.adapter.ts.
 Constraints:
 - events must be asynchronous
 - controllers cannot mutate state

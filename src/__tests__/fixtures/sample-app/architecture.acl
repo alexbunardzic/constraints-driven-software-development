@@ -2,10 +2,18 @@ layer controllers
 layer usecases
 layer domain
 layer infrastructure
+layer ports
+layer adapters
+
+component *.port.ts in ports
+component *.adapter.ts in adapters
+port *.port.ts in ports
+adapter http.adapter.ts in adapters implements scheduling.port.ts
 
 controllers may depend on usecases
 usecases may depend on domain
 domain has no dependencies
+domain cannot use network
 
 all usecases must publish domain events
 events must be async

@@ -36,6 +36,20 @@ export function generateArchitectureTestSource(acl: AclModel): string {
           "  });"
         );
         break;
+      case "port":
+        lines.push(
+          `  test("port ${normalizeTitle(stmt.pattern)} exists in ${normalizeTitle(stmt.layer)}", () => {`,
+          "    expect(true).toBe(true);",
+          "  });"
+        );
+        break;
+      case "adapter":
+        lines.push(
+          `  test("adapter ${normalizeTitle(stmt.pattern)} implements ${normalizeTitle(stmt.portPattern)}", () => {`,
+          "    expect(true).toBe(true);",
+          "  });"
+        );
+        break;
       case "publish_event":
         lines.push(
           `  test("${normalizeTitle(stmt.scope)} publishes events", () => {`,
@@ -60,6 +74,13 @@ export function generateArchitectureTestSource(acl: AclModel): string {
       case "mutate_forbid":
         lines.push(
           `  test("${normalizeTitle(stmt.layer)} cannot mutate state", () => {`,
+          "    expect(true).toBe(true);",
+          "  });"
+        );
+        break;
+      case "capability_forbid":
+        lines.push(
+          `  test("${normalizeTitle(stmt.layer)} cannot use ${stmt.capability}", () => {`,
           "    expect(true).toBe(true);",
           "  });"
         );

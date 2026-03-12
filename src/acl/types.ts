@@ -16,6 +16,19 @@ export interface EventDecl {
   pattern: string;
 }
 
+export interface PortDecl {
+  kind: "port";
+  pattern: string;
+  layer: LayerName;
+}
+
+export interface AdapterRule {
+  kind: "adapter";
+  pattern: string;
+  layer: LayerName;
+  portPattern: string;
+}
+
 export interface DependencyAllowRule {
   kind: "dependency_allow";
   from: LayerName;
@@ -54,6 +67,12 @@ export interface MutateForbidRule {
   layer: LayerName;
 }
 
+export interface CapabilityForbidRule {
+  kind: "capability_forbid";
+  layer: LayerName;
+  capability: "network";
+}
+
 export interface ResourceLimitRule {
   kind: "resource_limit";
   resource: string;
@@ -71,6 +90,8 @@ export type AclStatement =
   | LayerDecl
   | ComponentDecl
   | EventDecl
+  | PortDecl
+  | AdapterRule
   | DependencyAllowRule
   | DependencyForbidRule
   | DependencyNoneRule
@@ -78,6 +99,7 @@ export type AclStatement =
   | EventsModeRule
   | MutateOnlyRule
   | MutateForbidRule
+  | CapabilityForbidRule
   | ResourceLimitRule
   | TimeLimitRule;
 

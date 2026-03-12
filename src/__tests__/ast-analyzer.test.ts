@@ -12,6 +12,7 @@ describe("TypeScript AST analyzer", () => {
 
     const facts = analyzeSource(code, "sample.ts");
     expect(facts.imports).toEqual(["./events"]);
+    expect(facts.exports).toEqual(["run"]);
     expect(facts.publishesEvent).toBe(true);
     expect(facts.asyncEventDispatch).toBe(true);
   });
@@ -41,7 +42,26 @@ describe("TypeScript AST analyzer", () => {
     `;
 
     const facts = analyzeSource(code, "order.ts");
+    expect(facts.exports).toEqual(["Order"]);
     expect(facts.mutatesState).toBe(true);
     expect(facts.hasBlockingOps).toBe(true);
+  });
+
+  test("detects runtime exports and network usage", () => {
+    const code = `
+      import https from "node:https";
+
+      export async function schedule() {
+        https.request("https://example.com");
+        return fetch("https://example.com");
+      }
+    `;
+
+    const facts = analyzeSource(code, "adapter.ts");
+    expect(facts.exports).toEqual(["schedule"]);
+    expect(facts.usesNetwork).toBe(true);
+    expect(facts.networkUsages).toContain("node:https");
+    expect(facts.networkUsages.some((usage) => usage.startsWith("https."))).toBe(true);
+    expect(facts.networkUsages).toContain("fetch");
   });
 });

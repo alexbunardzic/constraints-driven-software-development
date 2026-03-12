@@ -1,9 +1,9 @@
 Architecture constraint violated:
-usecases imports are restricted by ACL
+controllers imports are restricted by ACL
 Violation:
-usecases/create-order.usecase.ts imports '..' which is not an allowed dependency
+controllers/order.controller.ts imports '..' which is not an allowed dependency
 Task:
-Perform remove_forbidden_dependency on usecases/create-order.usecase.ts.
+Perform remove_forbidden_dependency on controllers/order.controller.ts.
 Constraints:
 - events must be asynchronous
 - controllers cannot mutate state

@@ -1,6 +1,6 @@
 {
   "scores": {
-    "dependencies": 60,
+    "dependencies": 100,
     "communication": 20,
     "state": 30,
     "temporal": 0,
@@ -11,13 +11,32 @@
     "warningMax": 70
   },
   "statusByAxis": {
-    "dependencies": "warning",
+    "dependencies": "critical",
     "communication": "safe",
     "state": "safe",
     "temporal": "safe",
     "resource": "safe"
   },
   "violations": [
+    {
+      "type": "adapter_contract_violation",
+      "category": "dependencies",
+      "rule": "adapter http.adapter.ts in adapters implements scheduling.port.ts",
+      "message": "adapters/http.adapter.ts does not implement port 'scheduling.port.ts' exports: schedule",
+      "file": "adapters/http.adapter.ts",
+      "component": "adapters/http.adapter.ts",
+      "metadata": {
+        "missingExports": [
+          "schedule"
+        ],
+        "adapterExports": [
+          "dispatch"
+        ],
+        "requiredExports": [
+          "schedule"
+        ]
+      }
+    },
     {
       "type": "dependency_violation",
       "category": "dependencies",
@@ -51,6 +70,21 @@
       }
     },
     {
+      "type": "forbidden_capability",
+      "category": "dependencies",
+      "rule": "domain cannot use network",
+      "message": "domain/order.entity.ts uses network APIs or libraries: node:https, https.request",
+      "file": "domain/order.entity.ts",
+      "component": "domain/order.entity.ts",
+      "metadata": {
+        "capability": "network",
+        "usages": [
+          "node:https",
+          "https.request"
+        ]
+      }
+    },
+    {
       "type": "missing_event",
       "category": "communication",
       "rule": "all usecases must publish domain events",
@@ -67,5 +101,5 @@
       "component": "domain/order.entity.ts"
     }
   ],
-  "generatedAt": "2026-03-08T18:13:58.472Z"
+  "generatedAt": "2026-03-10T01:14:31.810Z"
 }

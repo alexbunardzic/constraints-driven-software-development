@@ -5,11 +5,14 @@ export interface ComponentInfo {
   path: string;
   layer: string;
   imports: string[];
+  exports: string[];
   code: string;
   publishesEvent: boolean;
   asyncEventDispatch: boolean;
   mutatesState: boolean;
   hasBlockingOps: boolean;
+  usesNetwork: boolean;
+  networkUsages: string[];
 }
 
 export interface CodeModel {
@@ -19,9 +22,12 @@ export interface CodeModel {
 
 export type ViolationType =
   | "dependency_violation"
+  | "missing_port"
+  | "adapter_contract_violation"
   | "missing_event"
   | "event_mode_violation"
   | "illegal_mutation"
+  | "forbidden_capability"
   | "resource_limit_exceeded"
   | "time_limit_exceeded";
 

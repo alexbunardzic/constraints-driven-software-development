@@ -1,5 +1,24 @@
 [
   {
+    "type": "adapter_contract_violation",
+    "category": "dependencies",
+    "rule": "adapter http.adapter.ts in adapters implements scheduling.port.ts",
+    "message": "adapters/http.adapter.ts does not implement port 'scheduling.port.ts' exports: schedule",
+    "file": "adapters/http.adapter.ts",
+    "component": "adapters/http.adapter.ts",
+    "metadata": {
+      "missingExports": [
+        "schedule"
+      ],
+      "adapterExports": [
+        "dispatch"
+      ],
+      "requiredExports": [
+        "schedule"
+      ]
+    }
+  },
+  {
     "type": "dependency_violation",
     "category": "dependencies",
     "rule": "controllers imports are restricted by ACL",
@@ -29,6 +48,21 @@
     "metadata": {
       "from": "usecases",
       "to": ".."
+    }
+  },
+  {
+    "type": "forbidden_capability",
+    "category": "dependencies",
+    "rule": "domain cannot use network",
+    "message": "domain/order.entity.ts uses network APIs or libraries: node:https, https.request",
+    "file": "domain/order.entity.ts",
+    "component": "domain/order.entity.ts",
+    "metadata": {
+      "capability": "network",
+      "usages": [
+        "node:https",
+        "https.request"
+      ]
     }
   },
   {

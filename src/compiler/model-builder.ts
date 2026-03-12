@@ -46,10 +46,13 @@ export async function buildCodeModel(projectRoot: string, acl: AclModel): Promis
       layer,
       code,
       imports: facts.imports,
+      exports: facts.exports,
       publishesEvent: facts.publishesEvent,
       asyncEventDispatch: facts.asyncEventDispatch,
       mutatesState: facts.mutatesState,
-      hasBlockingOps: facts.hasBlockingOps
+      hasBlockingOps: facts.hasBlockingOps,
+      usesNetwork: facts.usesNetwork,
+      networkUsages: facts.networkUsages
     };
   });
 

@@ -24,8 +24,10 @@ That turns architecture from documentation into executable constraints.
 
 ## Features
 
-- 12-rule ACL grammar (plus syntax variants found in source material)
+- 15-rule ACL grammar (plus syntax variants found in source material)
 - static code model scanning for JS/TS imports and mutation/event patterns
+- structural hexagonal checks for required ports and adapter-to-port contracts
+- capability bans such as `domain cannot use network`
 - stricter AST-based analyzer (TypeScript compiler API) to reduce regex false positives
 - runtime metric checks (`db_queries`, execution-time per scope)
 - generated architecture test file (`generated/architecture.tests.ts`)
@@ -67,6 +69,8 @@ npm run generate-tests
 layer <name>
 component <pattern> in <layer>
 event <pattern>
+port <pattern> in <layer>
+adapter <pattern> in <layer> implements <port-pattern>
 ```
 
 ### Dependency constraints
@@ -75,6 +79,7 @@ event <pattern>
 <layer> may depend on <layer>
 <layer> cannot depend on <layer>
 <layer> has no dependencies
+<layer> cannot use network
 ```
 
 ### Communication constraints
@@ -106,11 +111,19 @@ layer controllers
 layer usecases
 layer domain
 layer infrastructure
+layer ports
+layer adapters
 
 # Component mapping
 component *.controller in controllers
 component *.usecase in usecases
 component *.entity in domain
+component *.port.ts in ports
+component *.adapter.ts in adapters
+
+# Hexagonal structure
+port *.port.ts in ports
+adapter http.adapter.ts in adapters implements scheduling.port.ts
 
 # Events
 event *.event
@@ -119,6 +132,7 @@ event *.event
 controllers may depend on usecases
 usecases may depend on domain
 domain has no dependencies
+domain cannot use network
 
 # Communication constraints
 all usecases must publish domain events
@@ -216,6 +230,23 @@ and uploads generated artifacts (`reports/**`, `generated/**`) even on failures.
 - block merges on high/critical radar thresholds
 - review generated repair prompts before automatic patching in production
 - evolve rule coverage by adding parsers/checkers for your ecosystem
+
+## AI Harness Governance
+
+The recommended path from "architecture as advice" to "architecture as enforceable system" is to split rules by rate of change:
+
+- platform/global rules: hard boundaries that should change rarely, such as ports existing, adapters satisfying ports, and domain purity constraints like `domain cannot use network`
+- repo/local rules: faster-moving constraints tied to features, teams, or temporary migration windows
+
+To guarantee absence of unapproved drift, treat the global rules as a separately governed artifact:
+
+1. Put global constraints in a dedicated file or package such as `architecture.global.acl`.
+2. Version that artifact explicitly and require a version bump for every approved rule change.
+3. Protect that file or package with `CODEOWNERS`, branch protection, and required reviews from the architecture owners.
+4. Make CI run `autopilot run` on every PR and fail the merge if the checked-in rule version and the enforced rule set diverge.
+5. Keep repo-local constraints in a separate file such as `architecture.local.acl`, so teams can evolve local policy without weakening the hardened platform boundary.
+
+That combination is the practical "AI Harness": architecture may evolve, but only through explicit, versioned constraint changes reviewed by the owners of the hard boundary rules.
 
 ## License
 

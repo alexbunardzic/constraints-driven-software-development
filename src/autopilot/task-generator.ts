@@ -1,7 +1,7 @@
 import type { Violation } from "../compiler/types.js";
 import type { RepairTask } from "./types.js";
 
-function taskFromViolation(v: Violation, idx: number): RepairTask {
+function taskFromViolation(v: Violation): Omit<RepairTask, "id"> {
   let task = "repair_architecture_violation";
   let event: string | undefined;
 
@@ -19,7 +19,6 @@ function taskFromViolation(v: Violation, idx: number): RepairTask {
   const priority = Math.round((riskImpact * centrality) / Math.max(1, complexity));
 
   return {
-    id: `task-${idx + 1}`,
     task,
     target: v.component,
     file: v.file,
@@ -37,5 +36,9 @@ export function generateRepairTasks(violations: Violation[], maxCorrections = 3)
   return violations
     .map(taskFromViolation)
     .sort((a, b) => b.priority - a.priority)
-    .slice(0, maxCorrections);
+    .slice(0, maxCorrections)
+    .map((task, idx) => ({
+      ...task,
+      id: `task-${idx + 1}`
+    }));
 }

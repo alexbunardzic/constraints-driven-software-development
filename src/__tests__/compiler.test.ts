@@ -16,7 +16,10 @@ describe("constraint compiler", () => {
     });
 
     expect(result.violations.length).toBeGreaterThan(0);
+    expect(result.violations.some((v) => v.type === "missing_port")).toBe(false);
+    expect(result.violations.some((v) => v.type === "adapter_contract_violation")).toBe(true);
     expect(result.violations.some((v) => v.type === "dependency_violation")).toBe(true);
+    expect(result.violations.some((v) => v.type === "forbidden_capability")).toBe(true);
     expect(result.violations.some((v) => v.type === "missing_event")).toBe(true);
     expect(result.violations.some((v) => v.type === "illegal_mutation")).toBe(true);
     expect(result.violations.some((v) => v.type === "resource_limit_exceeded")).toBe(true);
@@ -28,5 +31,7 @@ describe("constraint compiler", () => {
     const result = await compileConstraints(fixtureRoot, acl.model);
     expect(result.generatedTestSource).toContain('describe("Architecture constraints"');
     expect(result.generatedTestSource).toContain("has no dependencies");
+    expect(result.generatedTestSource).toContain("implements scheduling.port.ts");
+    expect(result.generatedTestSource).toContain("domain cannot use network");
   });
 });

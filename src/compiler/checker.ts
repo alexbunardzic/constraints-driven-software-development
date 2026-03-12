@@ -1,3 +1,5 @@
+import path from "node:path";
+import { minimatch } from "minimatch";
 import type { AclModel, AclStatement } from "../acl/types.js";
 import type { CodeModel, RuntimeMetrics, Violation } from "./types.js";
 
@@ -9,6 +11,16 @@ function importedLayer(imp: string): string | null {
 
 function componentsByLayer(model: CodeModel, layer: string) {
   return model.components.filter((c) => c.layer === layer);
+}
+
+function matchesPathPattern(filePath: string, pattern: string): boolean {
+  const normalized = filePath.replaceAll("\\", "/");
+  const basename = path.posix.basename(normalized);
+  return (
+    minimatch(normalized, pattern) ||
+    minimatch(normalized, `**/${pattern}`) ||
+    minimatch(basename, pattern)
+  );
 }
 
 function scopeToLayer(scope: string): string {
@@ -44,7 +56,80 @@ function stringifyRule(stmt: AclStatement): string {
       return `component ${stmt.pattern} in ${stmt.layer}`;
     case "event":
       return `event ${stmt.pattern}`;
+    case "port":
+      return `port ${stmt.pattern} in ${stmt.layer}`;
+    case "adapter":
+      return `adapter ${stmt.pattern} in ${stmt.layer} implements ${stmt.portPattern}`;
+    case "capability_forbid":
+      return `${stmt.layer} cannot use ${stmt.capability}`;
   }
+}
+
+function structuralViolations(acl: AclModel, model: CodeModel): Violation[] {
+  const violations: Violation[] = [];
+  const ports = acl.statements.filter((s) => s.kind === "port");
+  const adapters = acl.statements.filter((s) => s.kind === "adapter");
+
+  for (const rule of ports) {
+    const matches = componentsByLayer(model, rule.layer).filter((c) => matchesPathPattern(c.path, rule.pattern));
+    if (matches.length === 0) {
+      violations.push({
+        type: "missing_port",
+        category: "dependencies",
+        rule: stringifyRule(rule),
+        message: `No port matching '${rule.pattern}' was found in layer '${rule.layer}'`,
+        metadata: { layer: rule.layer, pattern: rule.pattern }
+      });
+    }
+  }
+
+  for (const rule of adapters) {
+    const adapterComponents = componentsByLayer(model, rule.layer).filter((c) =>
+      matchesPathPattern(c.path, rule.pattern)
+    );
+    const portComponents = model.components.filter((c) => matchesPathPattern(c.path, rule.portPattern));
+
+    if (adapterComponents.length === 0) {
+      violations.push({
+        type: "adapter_contract_violation",
+        category: "dependencies",
+        rule: stringifyRule(rule),
+        message: `No adapter matching '${rule.pattern}' was found in layer '${rule.layer}'`,
+        metadata: { layer: rule.layer, pattern: rule.pattern, portPattern: rule.portPattern }
+      });
+      continue;
+    }
+
+    if (portComponents.length === 0) {
+      violations.push({
+        type: "adapter_contract_violation",
+        category: "dependencies",
+        rule: stringifyRule(rule),
+        message: `Adapter rule '${rule.pattern}' references missing port '${rule.portPattern}'`,
+        metadata: { layer: rule.layer, pattern: rule.pattern, portPattern: rule.portPattern }
+      });
+      continue;
+    }
+
+    const requiredExports = [...new Set(portComponents.flatMap((c) => c.exports))];
+
+    for (const adapter of adapterComponents) {
+      const missingExports = requiredExports.filter((name) => !adapter.exports.includes(name));
+      if (missingExports.length > 0) {
+        violations.push({
+          type: "adapter_contract_violation",
+          category: "dependencies",
+          rule: stringifyRule(rule),
+          message: `${adapter.path} does not implement port '${rule.portPattern}' exports: ${missingExports.join(", ")}`,
+          file: adapter.path,
+          component: adapter.id,
+          metadata: { missingExports, adapterExports: adapter.exports, requiredExports }
+        });
+      }
+    }
+  }
+
+  return violations;
 }
 
 function dependencyViolations(acl: AclModel, model: CodeModel): Violation[] {
@@ -54,6 +139,19 @@ function dependencyViolations(acl: AclModel, model: CodeModel): Violation[] {
   const none = acl.statements.filter((s) => s.kind === "dependency_none");
 
   for (const c of model.components) {
+    const noDeps = none.find((r) => r.layer === c.layer);
+    if (noDeps && c.imports.length > 0) {
+      violations.push({
+        type: "dependency_violation",
+        category: "dependencies",
+        rule: stringifyRule(noDeps),
+        message: `${c.path} has an import but layer '${c.layer}' must have no dependencies`,
+        file: c.path,
+        component: c.id
+      });
+      continue;
+    }
+
     for (const imp of c.imports) {
       const layer = importedLayer(imp);
       if (!layer) continue;
@@ -68,19 +166,6 @@ function dependencyViolations(acl: AclModel, model: CodeModel): Violation[] {
           file: c.path,
           component: c.id,
           metadata: { from: c.layer, to: layer }
-        });
-        continue;
-      }
-
-      const noDeps = none.find((r) => r.layer === c.layer);
-      if (noDeps) {
-        violations.push({
-          type: "dependency_violation",
-          category: "dependencies",
-          rule: stringifyRule(noDeps),
-          message: `${c.path} has an import but layer '${c.layer}' must have no dependencies`,
-          file: c.path,
-          component: c.id
         });
         continue;
       }
@@ -234,9 +319,36 @@ function operationalViolations(
   return violations;
 }
 
+function capabilityViolations(acl: AclModel, model: CodeModel): Violation[] {
+  const violations: Violation[] = [];
+  const forbids = acl.statements.filter((s) => s.kind === "capability_forbid");
+
+  for (const rule of forbids) {
+    if (rule.capability !== "network") continue;
+
+    for (const component of componentsByLayer(model, rule.layer)) {
+      if (!component.usesNetwork) continue;
+
+      violations.push({
+        type: "forbidden_capability",
+        category: "dependencies",
+        rule: stringifyRule(rule),
+        message: `${component.path} uses network APIs or libraries: ${component.networkUsages.join(", ")}`,
+        file: component.path,
+        component: component.id,
+        metadata: { capability: rule.capability, usages: component.networkUsages }
+      });
+    }
+  }
+
+  return violations;
+}
+
 export function checkConstraints(acl: AclModel, model: CodeModel, runtimeMetrics?: RuntimeMetrics): Violation[] {
   return [
+    ...structuralViolations(acl, model),
     ...dependencyViolations(acl, model),
+    ...capabilityViolations(acl, model),
     ...communicationViolations(acl, model),
     ...stateViolations(acl, model),
     ...operationalViolations(acl, model, runtimeMetrics)
