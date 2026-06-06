@@ -85,6 +85,13 @@ export function generateArchitectureTestSource(acl: AclModel): string {
           "  });"
         );
         break;
+      case "merge_conflict_preserve":
+        lines.push(
+          `  test("merge conflicts against ${normalizeTitle(stmt.targetBranch)} preserve target branch changes", () => {`,
+          "    expect(true).toBe(true);",
+          "  });"
+        );
+        break;
       case "resource_limit":
         lines.push(
           `  test("${stmt.resource} per ${stmt.scope} <= ${stmt.max}", () => {`,

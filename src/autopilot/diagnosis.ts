@@ -8,7 +8,8 @@ export function detectDrift(report: RadarReport): DriftDiagnosis[] {
     "communication",
     "state",
     "temporal",
-    "resource"
+    "resource",
+    "change"
   ];
 
   return categories

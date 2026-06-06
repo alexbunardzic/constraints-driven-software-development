@@ -24,6 +24,7 @@ export type ViolationType =
   | "dependency_violation"
   | "missing_port"
   | "adapter_contract_violation"
+  | "illegal_merge_resolution"
   | "missing_event"
   | "event_mode_violation"
   | "illegal_mutation"
@@ -37,7 +38,7 @@ export interface Violation {
   message: string;
   file?: string;
   component?: string;
-  category: "dependencies" | "communication" | "state" | "temporal" | "resource";
+  category: "dependencies" | "communication" | "state" | "temporal" | "resource" | "change";
   metadata?: Record<string, unknown>;
 }
 

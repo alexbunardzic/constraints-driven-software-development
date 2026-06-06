@@ -1,0 +1,8 @@
+# Copy this file to .github/CODEOWNERS and replace the placeholder owner
+# with your GitHub user or team before enabling branch protection.
+
+/architecture.global.acl @architecture-owners
+/architecture.version.json @architecture-owners
+/architecture.local.acl @architecture-owners
+/architecture.acl @architecture-owners
+/docs/HARDENED_RULES_ADOPTION.md @architecture-owners

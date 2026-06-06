@@ -4,7 +4,8 @@
     "communication": 20,
     "state": 30,
     "temporal": 0,
-    "resource": 0
+    "resource": 0,
+    "change": 0
   },
   "thresholds": {
     "safeMax": 40,
@@ -15,7 +16,8 @@
     "communication": "safe",
     "state": "safe",
     "temporal": "safe",
-    "resource": "safe"
+    "resource": "safe",
+    "change": "safe"
   },
   "violations": [
     {
@@ -101,5 +103,5 @@
       "component": "domain/order.entity.ts"
     }
   ],
-  "generatedAt": "2026-03-10T01:14:31.810Z"
+  "generatedAt": "2026-03-12T03:54:07.873Z"
 }

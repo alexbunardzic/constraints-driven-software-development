@@ -1,0 +1,5 @@
+# Global hardened rules
+# Changes to this file should be versioned in architecture.version.json.
+# This repository currently uses AI Harness primarily to protect change behavior.
+
+merge conflicts against main must preserve target branch changes

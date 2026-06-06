@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -22,10 +24,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Assemble repository architecture policy
+        run: npm run policy:assemble
+
+      - name: Fetch base ref for hardened-rule guard
+        if: github.event_name == 'pull_request'
+        run: git fetch origin "${{ github.base_ref }}" --depth=1
+
+      - name: Enforce hardened-rule versioning
+        if: github.event_name == 'pull_request'
+        run: npm run policy:check-version -- --base-ref "origin/${{ github.base_ref }}"
+
       - name: Run test suite
         run: npm test
 
-      - name: Run architecture autopilot gate
+      - name: Run repository architecture autopilot gate
+        run: npm run run -- --project-root . --acl architecture.acl
+
+      - name: Run example architecture autopilot gate
         run: npm run run -- --project-root examples/demo-app --acl architecture.acl
 
       - name: Upload architecture artifacts

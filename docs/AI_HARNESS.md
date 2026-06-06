@@ -30,6 +30,7 @@ Good candidates:
 - required ports must exist
 - adapters must satisfy the port contract they claim to implement
 - the domain layer must not depend on infrastructure
+- merge conflicts against `main` must preserve target branch changes
 
 Poor candidates:
 

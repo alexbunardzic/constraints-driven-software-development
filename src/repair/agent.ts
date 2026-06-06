@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { RepairTask } from "../autopilot/types.js";
 
@@ -33,6 +33,12 @@ export function runRepairAgent(tasks: RepairTask[], options: RepairAgentOptions)
   const outputs: string[] = [];
   const outDir = path.join(options.projectRoot, "reports");
   mkdirSync(outDir, { recursive: true });
+
+  for (const file of readdirSync(outDir)) {
+    if (/^task-\d+\.prompt\.md$/.test(file)) {
+      rmSync(path.join(outDir, file), { force: true });
+    }
+  }
 
   for (const task of tasks.slice(0, options.maxFilesPerCycle)) {
     const prompt = createRepairPrompt(task);

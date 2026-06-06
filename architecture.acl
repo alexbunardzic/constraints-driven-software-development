@@ -1,30 +1,11 @@
-# Layers
-layer controllers
-layer usecases
-layer domain
-layer infrastructure
+# GENERATED FILE. Do not edit directly.
+# Source: architecture.global.acl + architecture.local.acl
 
-# Component mapping
-component *.controller in controllers
-component *.usecase in usecases
-component *.entity in domain
+# Global hardened rules
+# Changes to this file should be versioned in architecture.version.json.
+# This repository currently uses AI Harness primarily to protect change behavior.
 
-# Events
-event *.event
+merge conflicts against main must preserve target branch changes
 
-# Dependency constraints
-controllers may depend on usecases
-usecases may depend on domain
-domain has no dependencies
-
-# Communication constraints
-all usecases must publish domain events
-events must be async
-
-# State constraints
-only usecases may mutate state
-controllers cannot mutate state
-
-# Operational constraints
-max db_queries per request = 3
-max execution_time per usecase = 200ms
+# Local repo rules
+# Add repo-specific architectural constraints here as they become stable enough to enforce.

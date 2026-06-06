@@ -62,6 +62,8 @@ function stringifyRule(stmt: AclStatement): string {
       return `adapter ${stmt.pattern} in ${stmt.layer} implements ${stmt.portPattern}`;
     case "capability_forbid":
       return `${stmt.layer} cannot use ${stmt.capability}`;
+    case "merge_conflict_preserve":
+      return `merge conflicts against ${stmt.targetBranch} must preserve target branch changes`;
   }
 }
 

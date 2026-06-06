@@ -91,6 +91,22 @@ function parseLine(line: string): AclStatement | null {
     };
   }
 
+  m = src.match(new RegExp(`^merge conflicts against (${NAME_PATTERN}) must preserve target branch changes$`));
+  if (m) {
+    return {
+      kind: "merge_conflict_preserve",
+      targetBranch: m[1]
+    };
+  }
+
+  m = src.match(new RegExp(`^merge conflicts against (${NAME_PATTERN}) cannot discard target branch changes$`));
+  if (m) {
+    return {
+      kind: "merge_conflict_preserve",
+      targetBranch: m[1]
+    };
+  }
+
   m = src.match(new RegExp(`^max (${NAME_PATTERN}) per (${NAME_PATTERN}) = (\\d+)$`));
   if (m) {
     return {

@@ -73,6 +73,11 @@ export interface CapabilityForbidRule {
   capability: "network";
 }
 
+export interface MergeConflictPreserveRule {
+  kind: "merge_conflict_preserve";
+  targetBranch: string;
+}
+
 export interface ResourceLimitRule {
   kind: "resource_limit";
   resource: string;
@@ -100,6 +105,7 @@ export type AclStatement =
   | MutateOnlyRule
   | MutateForbidRule
   | CapabilityForbidRule
+  | MergeConflictPreserveRule
   | ResourceLimitRule
   | TimeLimitRule;
 

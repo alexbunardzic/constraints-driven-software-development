@@ -1,5 +1,5 @@
 import path from "node:path";
-import { rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { generateRepairTasks } from "../autopilot/task-generator.js";
 import { createRepairPrompt, runRepairAgent } from "../repair/agent.js";
@@ -69,5 +69,22 @@ describe("autopilot", () => {
     );
 
     expect(files).toHaveLength(1);
+  });
+
+  test("removes stale prompt files when no repair tasks remain", () => {
+    const root = process.cwd();
+    const reportsDir = path.join(root, "reports");
+    rmSync(reportsDir, { recursive: true, force: true });
+    mkdirSync(reportsDir, { recursive: true });
+    writeFileSync(path.join(reportsDir, "task-9.prompt.md"), "stale", "utf8");
+
+    const files = runRepairAgent([], {
+      projectRoot: root,
+      maxFilesPerCycle: 3,
+      dryRun: true
+    });
+
+    expect(files).toHaveLength(0);
+    expect(existsSync(path.join(reportsDir, "task-9.prompt.md"))).toBe(false);
   });
 });

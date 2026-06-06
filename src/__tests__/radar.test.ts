@@ -21,12 +21,20 @@ describe("radar", () => {
         category: "state",
         message: "x",
         rule: "r"
+      },
+      {
+        type: "illegal_merge_resolution",
+        category: "change",
+        message: "x",
+        rule: "r"
       }
     ]);
 
     expect(report.scores.dependencies).toBe(20);
     expect(report.scores.communication).toBe(20);
     expect(report.scores.state).toBe(30);
+    expect(report.scores.change).toBe(35);
     expect(renderRadarConsole(report)).toContain("Architecture Radar");
+    expect(renderRadarConsole(report)).toContain("Change");
   });
 });

@@ -18,6 +18,7 @@ Examples:
 - required ports must exist
 - adapters must satisfy the ports they claim to implement
 - the domain layer cannot depend on infrastructure
+- merge conflicts against `main` must preserve target branch changes
 
 These are different from local or temporary rules, which should stay easier to revise.
 
@@ -81,7 +82,10 @@ adapter http.adapter.ts in adapters implements scheduling.port.ts
 
 domain has no dependencies
 domain cannot use network
+merge conflicts against main must preserve target branch changes
 ```
+
+For this merge rule, the current AI Harness implementation evaluates merge commits that merged the protected branch into the current branch. If your team resolves conflicts only during rebase, treat that as a later extension point rather than assuming it is already enforced.
 
 Put faster-moving rules in `architecture.local.acl`.
 
@@ -98,7 +102,7 @@ Because the current CLI reads one ACL file, assemble the effective policy into `
 The simplest approach is a small script that concatenates the global and local files in a fixed order:
 
 ```bash
-cat architecture.global.acl architecture.local.acl > architecture.acl
+npm run policy:assemble
 ```
 
 Use that assembled `architecture.acl` as the only file passed to `autopilot run`.
@@ -119,6 +123,8 @@ Reviewers should reject any PR that changes hardened rules without a correspondi
 ## Step 4: Protect Ownership With CODEOWNERS
 
 Add the hardened artifacts to `CODEOWNERS`.
+
+This repo includes a starter template at `.github/CODEOWNERS.example`.
 
 Example:
 

@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { AclModel } from "../acl/types.js";
+import { checkGitChangeConstraints } from "../change/git-checker.js";
 import { buildCodeModel } from "./model-builder.js";
 import { checkConstraints } from "./checker.js";
 import { generateArchitectureTestSource } from "./test-generator.js";
@@ -12,7 +13,10 @@ export async function compileConstraints(
   runtimeMetrics?: RuntimeMetrics
 ): Promise<CompileResult> {
   const model = await buildCodeModel(projectRoot, acl);
-  const violations = checkConstraints(acl, model, runtimeMetrics);
+  const violations = [
+    ...checkConstraints(acl, model, runtimeMetrics),
+    ...checkGitChangeConstraints(projectRoot, acl)
+  ];
   const generatedTestSource = generateArchitectureTestSource(acl);
 
   const expandedChecks = violations.map((v) => `${v.category}:${v.type}:${v.message}`);

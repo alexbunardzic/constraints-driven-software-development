@@ -6,6 +6,7 @@ export interface RadarScores {
   state: number;
   temporal: number;
   resource: number;
+  change: number;
 }
 
 export interface RadarReport {

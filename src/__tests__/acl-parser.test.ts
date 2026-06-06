@@ -20,6 +20,7 @@ usecases depend on domain
 domain cannot depend on infrastructure
 domain has no dependencies
 domain cannot use network
+merge conflicts against main must preserve target branch changes
 all usecases must publish domain events
 events must be async
 only usecases may mutate state
@@ -29,13 +30,14 @@ max execution_time per usecase = 200ms
 `;
 
 describe("parseAcl", () => {
-  test("parses all 15 rule families and declarations", () => {
+  test("parses all 16 rule families and declarations", () => {
     const result = parseAcl(ALL_RULES);
     expect(result.errors).toEqual([]);
-    expect(result.model.statements.length).toBe(24);
+    expect(result.model.statements.length).toBe(25);
     expect(result.model.statements.some((s) => s.kind === "port")).toBe(true);
     expect(result.model.statements.some((s) => s.kind === "adapter")).toBe(true);
     expect(result.model.statements.some((s) => s.kind === "capability_forbid")).toBe(true);
+    expect(result.model.statements.some((s) => s.kind === "merge_conflict_preserve")).toBe(true);
   });
 
   test("supports variant phrases from the design document", () => {
@@ -44,11 +46,13 @@ describe("parseAcl", () => {
       only usecases mutate state
       max execution time per usecase = 2s
       domain cannot access network
+      merge conflicts against origin/main cannot discard target branch changes
     `;
     const result = parseAcl(content);
     expect(result.errors).toEqual([]);
     expect(result.model.statements.find((s) => s.kind === "events_mode")).toBeTruthy();
     expect(result.model.statements.find((s) => s.kind === "capability_forbid")).toBeTruthy();
+    expect(result.model.statements.find((s) => s.kind === "merge_conflict_preserve")).toBeTruthy();
     const t = result.model.statements.find((s) => s.kind === "time_limit");
     expect(t && t.kind === "time_limit" ? t.durationMs : 0).toBe(2000);
   });

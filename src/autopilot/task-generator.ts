@@ -10,10 +10,18 @@ function taskFromViolation(v: Violation): Omit<RepairTask, "id"> {
     event = "DomainEvent";
   }
   if (v.type === "dependency_violation") task = "remove_forbidden_dependency";
+  if (v.type === "illegal_merge_resolution") task = "repair_merge_resolution";
   if (v.type === "illegal_mutation") task = "move_state_mutation";
   if (v.type === "event_mode_violation") task = "make_event_dispatch_async";
 
-  const riskImpact = v.category === "communication" ? 80 : v.category === "dependencies" ? 70 : 60;
+  const riskImpact =
+    v.category === "communication"
+      ? 80
+      : v.category === "change"
+        ? 85
+        : v.category === "dependencies"
+          ? 70
+          : 60;
   const complexity = v.file?.split("/").length ?? 2;
   const centrality = v.file?.includes("usecases") ? 8 : 5;
   const priority = Math.round((riskImpact * centrality) / Math.max(1, complexity));

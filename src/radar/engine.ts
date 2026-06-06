@@ -11,7 +11,8 @@ export function scoreFromViolations(violations: Violation[]): RadarScores {
     communication: violations.filter((v) => v.category === "communication").length,
     state: violations.filter((v) => v.category === "state").length,
     temporal: violations.filter((v) => v.category === "temporal").length,
-    resource: violations.filter((v) => v.category === "resource").length
+    resource: violations.filter((v) => v.category === "resource").length,
+    change: violations.filter((v) => v.category === "change").length
   };
 
   return {
@@ -19,7 +20,8 @@ export function scoreFromViolations(violations: Violation[]): RadarScores {
     communication: clamp(byCategory.communication * 20),
     state: clamp(byCategory.state * 30),
     temporal: clamp(byCategory.temporal * 20),
-    resource: clamp(byCategory.resource * 25)
+    resource: clamp(byCategory.resource * 25),
+    change: clamp(byCategory.change * 35)
   };
 }
 
@@ -32,7 +34,8 @@ export function computeRadarReport(violations: Violation[]): RadarReport {
     communication: scores.communication > thresholds.warningMax ? "critical" : scores.communication > thresholds.safeMax ? "warning" : "safe",
     state: scores.state > thresholds.warningMax ? "critical" : scores.state > thresholds.safeMax ? "warning" : "safe",
     temporal: scores.temporal > thresholds.warningMax ? "critical" : scores.temporal > thresholds.safeMax ? "warning" : "safe",
-    resource: scores.resource > thresholds.warningMax ? "critical" : scores.resource > thresholds.safeMax ? "warning" : "safe"
+    resource: scores.resource > thresholds.warningMax ? "critical" : scores.resource > thresholds.safeMax ? "warning" : "safe",
+    change: scores.change > thresholds.warningMax ? "critical" : scores.change > thresholds.safeMax ? "warning" : "safe"
   };
 
   return {
@@ -58,6 +61,7 @@ export function renderRadarConsole(report: RadarReport): string {
     line("Communication", report.scores.communication),
     line("State", report.scores.state),
     line("Temporal", report.scores.temporal),
-    line("Resource", report.scores.resource)
+    line("Resource", report.scores.resource),
+    line("Change", report.scores.change)
   ].join("\n");
 }

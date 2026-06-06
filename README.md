@@ -6,7 +6,7 @@ This project operationalizes the ideas in `Constraint-Driven Software Developmen
 
 - Architecture Constraint Language (ACL)
 - Constraint Compiler (ACL -> generated tests + violations)
-- Architecture Radar (five-axis risk scoring)
+- Architecture Radar (six-axis risk scoring, including change governance)
 - Architecture Autopilot (drift diagnosis -> repair tasks -> AI prompts)
 - Demo scenario (`order.ts` + `checkout.ts`) showing missing-event drift and repair
 
@@ -24,10 +24,11 @@ That turns architecture from documentation into executable constraints.
 
 ## Features
 
-- 15-rule ACL grammar (plus syntax variants found in source material)
+- 16-rule ACL grammar (plus syntax variants found in source material)
 - static code model scanning for JS/TS imports and mutation/event patterns
 - structural hexagonal checks for required ports and adapter-to-port contracts
 - capability bans such as `domain cannot use network`
+- change-architecture checks for merge-conflict resolution against protected branches
 - stricter AST-based analyzer (TypeScript compiler API) to reduce regex false positives
 - runtime metric checks (`db_queries`, execution-time per scope)
 - generated architecture test file (`generated/architecture.tests.ts`)
@@ -55,11 +56,19 @@ npm run run
 Or run stages separately:
 
 ```bash
+npm run policy:assemble
 npm run parse
 npm run scan
 npm run radar
 npm run generate-tests
 ```
+
+Repository policy is now split into:
+
+- `architecture.global.acl`
+- `architecture.local.acl`
+- `architecture.version.json`
+- generated `architecture.acl`
 
 ## ACL Grammar
 
@@ -80,6 +89,12 @@ adapter <pattern> in <layer> implements <port-pattern>
 <layer> cannot depend on <layer>
 <layer> has no dependencies
 <layer> cannot use network
+```
+
+### Change constraints
+
+```acl
+merge conflicts against <branch> must preserve target branch changes
 ```
 
 ### Communication constraints
@@ -133,6 +148,7 @@ controllers may depend on usecases
 usecases may depend on domain
 domain has no dependencies
 domain cannot use network
+merge conflicts against main must preserve target branch changes
 
 # Communication constraints
 all usecases must publish domain events
@@ -211,6 +227,24 @@ npm test
 
 Current suite covers parser, compiler/checker, radar engine, autopilot task generation, repair prompt generation, and pipeline integration.
 
+## Merge Conflict Rules
+
+AI Harness now supports a first change-architecture rule for merge resolution:
+
+```acl
+merge conflicts against main must preserve target branch changes
+```
+
+Current enforcement behavior:
+
+- it inspects merge commits on the current branch that merged the protected branch
+- it reconstructs textual conflict blocks from the merge base, local parent, and target parent
+- it fails if the merge result drops the target-side conflict block entirely
+
+Current limitation:
+
+- v1 is merge-commit based, so it does not yet analyze conflict resolution that happened only during rebase
+
 ## CI
 
 GitHub Actions workflow is provided at [.github/workflows/ci.yml](/Constraint-Driven Software Deveopment/.github/workflows/ci.yml).
@@ -218,7 +252,10 @@ GitHub Actions workflow is provided at [.github/workflows/ci.yml](/Constraint-Dr
 It runs:
 
 - `npm ci`
+- `npm run policy:assemble`
+- `npm run policy:check-version` on pull requests
 - `npm test`
+- `npm run run -- --project-root . --acl architecture.acl`
 - `npm run run -- --project-root examples/demo-app --acl architecture.acl`
 
 and uploads generated artifacts (`reports/**`, `generated/**`) even on failures.

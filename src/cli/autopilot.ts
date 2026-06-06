@@ -4,6 +4,8 @@ import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { parseAclFile } from "../acl/parser.js";
 import { compileConstraints, writeCompilerArtifacts } from "../compiler/constraint-compiler.js";
+import { assembleAclFiles } from "../policy/assembler.js";
+import { checkGlobalRuleVersionGuard } from "../policy/version-guard.js";
 import { computeRadarReport, renderRadarConsole } from "../radar/engine.js";
 import { runFullPipeline } from "./pipeline.js";
 import { loadRuntimeMetrics } from "../runtime/metrics.js";
@@ -11,6 +13,43 @@ import { loadRuntimeMetrics } from "../runtime/metrics.js";
 const program = new Command();
 
 program.name("autopilot").description("Constraint-Driven Software Development CLI").version("0.1.0");
+
+program
+  .command("assemble-acl")
+  .option("-g, --global <path>", "Global ACL file", "architecture.global.acl")
+  .option("-l, --local <path>", "Local ACL file", "architecture.local.acl")
+  .option("-o, --output <path>", "Assembled ACL output", "architecture.acl")
+  .option("-p, --project-root <path>", "Project root", ".")
+  .action((options) => {
+    const root = path.resolve(process.cwd(), options.projectRoot);
+    const output = assembleAclFiles({
+      globalPath: path.resolve(root, options.global),
+      localPath: path.resolve(root, options.local),
+      outputPath: path.resolve(root, options.output)
+    });
+
+    console.log(path.resolve(root, options.output));
+    console.log(`Assembled ${output.split(/\r?\n/).length - 1} lines of policy.`);
+  });
+
+program
+  .command("check-acl-version")
+  .option("-b, --base-ref <ref>", "Base ref to compare against", "HEAD^")
+  .option("-g, --global <path>", "Global ACL file", "architecture.global.acl")
+  .option("-v, --version <path>", "Version file", "architecture.version.json")
+  .option("-p, --project-root <path>", "Project root", ".")
+  .action((options) => {
+    const root = path.resolve(process.cwd(), options.projectRoot);
+    const result = checkGlobalRuleVersionGuard({
+      repoRoot: root,
+      baseRef: options.baseRef,
+      globalPath: options.global,
+      versionPath: options.version
+    });
+
+    console.log(result.message);
+    if (!result.ok) process.exitCode = 1;
+  });
 
 program
   .command("parse")
